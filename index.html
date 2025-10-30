@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CodeWallet - Secure Credit Transactions</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        :root {
+            --primary: #8b5cf6;
+            --primary-dark: #7c3aed;
+            --secondary: #a855f7;
+            --accent: #6366f1;
+            --success: #10b981;
+            --danger: #ef4444;
+            --dark-bg: #0f0f23;
+            --card-bg: #1a1b2f;
+            --card-border: #2d2b55;
+            --text-light: #e2e8f0;
+            --text-muted: #94a3b8;
+            --border-radius: 14px;
+            --shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+            --transition: all 0.3s ease;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f0f23 0%, #1a1b2f 50%, #2d1b69 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: var(--text-light);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .app-card {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            margin-bottom: 20px;
+            border: 1px solid var(--card-border);
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            color: white;
+            padding: 25px 20px;
+            text-align: center;
+            position: relative;
+        }
+
+        .header h1 {
+            font-size: 1.8rem;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+        }
+
+        .subtitle {
+            font-size: 0.8rem;
+            opacity: 0.7;
+            font-style: italic;
+        }
+
+        .user-info {
+            background: rgba(0, 0, 0, 0.2);
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.95rem;
+            border-bottom: 1px solid var(--card-border);
+        }
+
+        .balance {
+            font-weight: 600;
+            font-size: 1.2rem;
+            color: var(--success);
+        }
+
+        .section {
+            padding: 20px;
+        }
+
+        .section-title {
+            color: var(--text-light);
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--card-border);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.2rem;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--text-light);
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 14px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid var(--card-border);
+            border-radius: var(--border-radius);
+            font-size: 16px;
+            transition: var(--transition);
+            color: var(--text-light);
+        }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.3);
+        }
+
+        input::placeholder, textarea::placeholder {
+            color: var(--text-muted);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            color: white;
+            border: none;
+            padding: 14px 20px;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: var(--transition);
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(139, 92, 246, 0.4);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, var(--secondary) 0%, #c084fc 100%);
+        }
+
+        .btn-secondary:hover {
+            box-shadow: 0 6px 15px rgba(168, 85, 247, 0.4);
+        }
+
+        .code-display {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 15px;
+            border-radius: var(--border-radius);
+            margin-top: 15px;
+            word-break: break-all;
+            font-family: monospace;
+            border: 1px dashed var(--primary);
+            display: none;
+        }
+
+        .transaction-log {
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: var(--border-radius);
+            border: 1px solid var(--card-border);
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .log-title {
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .log-entry {
+            padding: 10px;
+            border-bottom: 1px solid var(--card-border);
+            font-size: 0.9rem;
+        }
+
+        .log-entry:last-child {
+            border-bottom: none;
+        }
+
+        .success {
+            color: var(--success);
+            font-weight: 600;
+        }
+
+        .error {
+            color: var(--danger);
+            font-weight: 600;
+        }
+
+        .account-setup {
+            text-align: center;
+            padding: 30px 20px;
+        }
+
+        .account-setup h2 {
+            margin-bottom: 20px;
+            color: var(--primary);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .tabs {
+            display: flex;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: var(--border-radius);
+            padding: 5px;
+            margin-bottom: 20px;
+            border: 1px solid var(--card-border);
+        }
+
+        .tab {
+            flex: 1;
+            text-align: center;
+            padding: 12px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: var(--transition);
+        }
+
+        .tab.active {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--card-bg);
+            padding: 15px 20px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            max-width: 90%;
+            animation: slideIn 0.3s ease;
+            border-left: 4px solid var(--primary);
+        }
+
+        @keyframes slideIn {
+            from { top: -100px; opacity: 0; }
+            to { top: 20px; opacity: 1; }
+        }
+
+        .notification.success {
+            border-left-color: var(--success);
+        }
+
+        .notification.error {
+            border-left-color: var(--danger);
+        }
+
+        .copy-btn {
+            background: var(--secondary);
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            margin-top: 10px;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: var(--transition);
+        }
+
+        .copy-btn:hover {
+            background: var(--primary);
+        }
+
+        @media (min-width: 768px) {
+            .container {
+                max-width: 800px;
+            }
+            
+            .tabs-container {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 20px;
+            }
+            
+            .tabs {
+                display: none;
+            }
+            
+            .tab-content {
+                display: block;
+            }
+            
+            .tab-content .section-title {
+                display: flex;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="app-card">
+            <div class="header">
+                <h1><i class="fas fa-wallet"></i> CodeWallet</h1>
+                <p>Secure Credit Transactions</p>
+                <div class="subtitle">by WebFactory</div>
+            </div>
+
+            <div id="accountSetup" class="account-setup">
+                <h2>Create Your Account</h2>
+                <div class="form-group">
+                    <label for="userIdInput">Enter Your Unique ID:</label>
+                    <input type="text" id="userIdInput" placeholder="e.g., user123">
+                </div>
+                <button id="createAccountBtn" class="btn">
+                    <i class="fas fa-user-plus"></i> Create Account
+                </button>
+            </div>
+
+            <div id="appInterface" class="hidden">
+                <div class="user-info">
+                    <div>Welcome, <span id="currentUserId"></span></div>
+                    <div class="balance">Credits: <span id="currentBalance">1000</span></div>
+                </div>
+
+                <div class="tabs">
+                    <div class="tab active" data-tab="send">Send</div>
+                    <div class="tab" data-tab="receive">Receive</div>
+                </div>
+
+                <div class="tabs-container">
+                    <div id="sendTab" class="tab-content active">
+                        <div class="section">
+                            <h2 class="section-title">
+                                <i class="fas fa-paper-plane"></i> Send Credits
+                            </h2>
+                            <div class="form-group">
+                                <label for="receiverId">Receiver ID:</label>
+                                <input type="text" id="receiverId" placeholder="Enter receiver's ID">
+                            </div>
+                            <div class="form-group">
+                                <label for="amount">Amount to Send:</label>
+                                <input type="number" id="amount" placeholder="Enter amount" min="1">
+                            </div>
+                            <button id="generateCodeBtn" class="btn">
+                                <i class="fas fa-bolt"></i> Generate Transaction Code
+                            </button>
+                            
+                            <div id="transactionCodeDisplay" class="code-display">
+                                <strong>Transaction Code:</strong>
+                                <div id="generatedCode"></div>
+                                <button class="copy-btn" id="copyCodeBtn">
+                                    <i class="fas fa-copy"></i> Copy Code
+                                </button>
+                                <p style="margin-top: 10px; font-size: 0.9em; color: var(--text-muted);">
+                                    <i class="fas fa-info-circle"></i> Share this code with the receiver
+                                </p>
+                            </div>
+
+                            <div class="transaction-log">
+                                <div class="log-title">
+                                    <i class="fas fa-history"></i> Send History
+                                </div>
+                                <div id="sendLog"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="receiveTab" class="tab-content">
+                        <div class="section">
+                            <h2 class="section-title">
+                                <i class="fas fa-download"></i> Receive Credits
+                            </h2>
+                            <div class="form-group">
+                                <label for="transactionCode">Transaction Code:</label>
+                                <textarea id="transactionCode" rows="4" placeholder="Paste transaction code here"></textarea>
+                            </div>
+                            <button id="processCodeBtn" class="btn btn-secondary">
+                                <i class="fas fa-check-circle"></i> Process Transaction
+                            </button>
+
+                            <div class="transaction-log">
+                                <div class="log-title">
+                                    <i class="fas fa-history"></i> Receive History
+                                </div>
+                                <div id="receiveLog"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Utility functions
+        function generateTransactionId() {
+            return 'TXN_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+        }
+
+        function encodeTransactionCode(senderId, receiverId, amount, transactionId) {
+            const codeString = `[${senderId},${receiverId},${amount},${transactionId}]`;
+            return btoa(codeString);
+        }
+
+        function decodeTransactionCode(encodedCode) {
+            try {
+                const decodedString = atob(encodedCode);
+                // Remove brackets and split by commas
+                const cleanString = decodedString.replace('[', '').replace(']', '');
+                const parts = cleanString.split(',');
+                
+                if (parts.length !== 4) {
+                    throw new Error('Invalid code format');
+                }
+                
+                return {
+                    senderId: parts[0],
+                    receiverId: parts[1],
+                    amount: parseInt(parts[2]),
+                    transactionId: parts[3]
+                };
+            } catch (error) {
+                throw new Error('Invalid transaction code');
+            }
+        }
+
+        function showNotification(message, type = 'success') {
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.innerHTML = `
+                <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i>
+                <span>${message}</span>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+
+        // Storage management
+        function getUserData() {
+            const userData = localStorage.getItem('transactionAppUser');
+            return userData ? JSON.parse(userData) : null;
+        }
+
+        function saveUserData(userData) {
+            localStorage.setItem('transactionAppUser', JSON.stringify(userData));
+        }
+
+        function getUsedTransactionIds() {
+            const usedIds = localStorage.getItem('usedTransactionIds');
+            return usedIds ? JSON.parse(usedIds) : [];
+        }
+
+        function saveUsedTransactionId(transactionId) {
+            const usedIds = getUsedTransactionIds();
+            usedIds.push(transactionId);
+            localStorage.setItem('usedTransactionIds', JSON.stringify(usedIds));
+        }
+
+        function isTransactionIdUsed(transactionId) {
+            const usedIds = getUsedTransactionIds();
+            return usedIds.includes(transactionId);
+        }
+
+        // DOM elements
+        const accountSetup = document.getElementById('accountSetup');
+        const appInterface = document.getElementById('appInterface');
+        const userIdInput = document.getElementById('userIdInput');
+        const createAccountBtn = document.getElementById('createAccountBtn');
+        const currentUserId = document.getElementById('currentUserId');
+        const currentBalance = document.getElementById('currentBalance');
+        const receiverId = document.getElementById('receiverId');
+        const amount = document.getElementById('amount');
+        const generateCodeBtn = document.getElementById('generateCodeBtn');
+        const transactionCodeDisplay = document.getElementById('transactionCodeDisplay');
+        const generatedCode = document.getElementById('generatedCode');
+        const copyCodeBtn = document.getElementById('copyCodeBtn');
+        const transactionCode = document.getElementById('transactionCode');
+        const processCodeBtn = document.getElementById('processCodeBtn');
+        const sendLog = document.getElementById('sendLog');
+        const receiveLog = document.getElementById('receiveLog');
+        const tabs = document.querySelectorAll('.tab');
+        const tabContents = document.querySelectorAll('.tab-content');
+
+        // Initialize app
+        function initializeApp() {
+            const userData = getUserData();
+            if (userData) {
+                showAppInterface(userData);
+            } else {
+                showAccountSetup();
+            }
+        }
+
+        function showAccountSetup() {
+            accountSetup.classList.remove('hidden');
+            appInterface.classList.add('hidden');
+        }
+
+        function showAppInterface(userData) {
+            accountSetup.classList.add('hidden');
+            appInterface.classList.remove('hidden');
+            currentUserId.textContent = userData.id;
+            currentBalance.textContent = userData.balance;
+        }
+
+        // Tab functionality
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                const tabId = tab.getAttribute('data-tab');
+                
+                // Update active tab
+                tabs.forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                
+                // Show active tab content
+                tabContents.forEach(content => content.classList.remove('active'));
+                document.getElementById(`${tabId}Tab`).classList.add('active');
+            });
+        });
+
+        // Event listeners
+        createAccountBtn.addEventListener('click', function() {
+            const userId = userIdInput.value.trim();
+            if (!userId) {
+                showNotification('Please enter a user ID', 'error');
+                return;
+            }
+
+            const userData = {
+                id: userId,
+                balance: 1000
+            };
+
+            saveUserData(userData);
+            showAppInterface(userData);
+            showNotification('Account created successfully!');
+        });
+
+        generateCodeBtn.addEventListener('click', function() {
+            const userData = getUserData();
+            const receiver = receiverId.value.trim();
+            const transactionAmount = parseInt(amount.value);
+
+            if (!receiver) {
+                showNotification('Please enter receiver ID', 'error');
+                return;
+            }
+
+            if (!transactionAmount || transactionAmount < 1) {
+                showNotification('Please enter a valid amount', 'error');
+                return;
+            }
+
+            if (transactionAmount > userData.balance) {
+                showNotification('Insufficient balance', 'error');
+                return;
+            }
+
+            // Generate transaction
+            const transactionId = generateTransactionId();
+            const code = encodeTransactionCode(userData.id, receiver, transactionAmount, transactionId);
+
+            // Deduct amount from sender
+            userData.balance -= transactionAmount;
+            saveUserData(userData);
+            currentBalance.textContent = userData.balance;
+
+            // Display code
+            generatedCode.textContent = code;
+            transactionCodeDisplay.style.display = 'block';
+
+            // Log transaction
+            const logEntry = document.createElement('div');
+            logEntry.className = 'log-entry success';
+            logEntry.innerHTML = `
+                <i class="fas fa-paper-plane"></i> Sent ${transactionAmount} credits to ${receiver}
+                <div style="font-size: 0.8rem; color: var(--text-muted);">${new Date().toLocaleTimeString()}</div>
+            `;
+            sendLog.prepend(logEntry);
+
+            // Clear form
+            receiverId.value = '';
+            amount.value = '';
+            
+            showNotification(`Transaction code generated! ${transactionAmount} credits deducted.`);
+        });
+
+        copyCodeBtn.addEventListener('click', function() {
+            const codeText = generatedCode.textContent;
+            navigator.clipboard.writeText(codeText).then(() => {
+                showNotification('Code copied to clipboard!');
+            });
+        });
+
+        processCodeBtn.addEventListener('click', function() {
+            const userData = getUserData();
+            const code = transactionCode.value.trim();
+
+            if (!code) {
+                showNotification('Please enter a transaction code', 'error');
+                return;
+            }
+
+            try {
+                const transaction = decodeTransactionCode(code);
+
+                // Validate transaction
+                if (transaction.receiverId !== userData.id) {
+                    throw new Error('This transaction is not for you');
+                }
+
+                if (isTransactionIdUsed(transaction.transactionId)) {
+                    throw new Error('This transaction has already been processed');
+                }
+
+                // Process transaction
+                userData.balance += transaction.amount;
+                saveUserData(userData);
+                currentBalance.textContent = userData.balance;
+
+                // Mark transaction as used
+                saveUsedTransactionId(transaction.transactionId);
+
+                // Log successful transaction
+                const logEntry = document.createElement('div');
+                logEntry.className = 'log-entry success';
+                logEntry.innerHTML = `
+                    <i class="fas fa-download"></i> Received ${transaction.amount} credits from ${transaction.senderId}
+                    <div style="font-size: 0.8rem; color: var(--text-muted);">${new Date().toLocaleTimeString()}</div>
+                `;
+                receiveLog.prepend(logEntry);
+
+                // Clear input
+                transactionCode.value = '';
+                
+                showNotification(`Successfully received ${transaction.amount} credits from ${transaction.senderId}!`);
+
+            } catch (error) {
+                const logEntry = document.createElement('div');
+                logEntry.className = 'log-entry error';
+                logEntry.innerHTML = `
+                    <i class="fas fa-exclamation-circle"></i> ${error.message}
+                    <div style="font-size: 0.8rem; color: var(--text-muted);">${new Date().toLocaleTimeString()}</div>
+                `;
+                receiveLog.prepend(logEntry);
+                
+                showNotification(error.message, 'error');
+            }
+        });
+
+        // Initialize the app
+        initializeApp();
+    </script>
+</body>
+</html>
